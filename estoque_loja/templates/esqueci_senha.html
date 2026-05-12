@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Recuperar Senha - Rita Totes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+</head>
+<body>
+    <div class="login-container">
+        <h2>Recuperar Senha</h2>
+        <div id="etapa-email">
+            <p>Informe seu e-mail cadastrado:</p>
+            <input type="email" id="email_input" placeholder="E-mail">
+            <button onclick="pedirCodigo()">Enviar Código</button>
+        </div>
+        <div id="etapa-codigo" style="display:none;">
+            <p>Insira o código enviado e a nova senha:</p>
+            <input type="text" id="cod" placeholder="Código">
+            <input type="password" id="pass" placeholder="Nova Senha">
+            <button onclick="redefinir()">Confirmar</button>
+        </div>
+        <div class="footer-links">
+            <a href="/">Voltar ao login</a>
+        </div>
+    </div>
+    <script>
+        function pedirCodigo() {
+            fetch('/solicitar_recuperacao', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ email: document.getElementById('email_input').value })
+            })
+            .then(r => r.json().then(d => { if(!r.ok) throw new Error(d.mensagem); return d; }))
+            .then(d => { alert(d.mensagem); document.getElementById('etapa-email').style.display='none'; document.getElementById('etapa-codigo').style.display='block'; })
+            .catch(e => alert(e.message));
+        }
+
+        function redefinir() {
+            fetch('/confirmar_nova_senha', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ codigo: document.getElementById('cod').value, nova_senha: document.getElementById('pass').value })
+            })
+            .then(r => r.json()).then(d => { alert(d.mensagem); if(d.success) window.location.href='/'; });
+        }
+    </script>
+</body>
+</html>
