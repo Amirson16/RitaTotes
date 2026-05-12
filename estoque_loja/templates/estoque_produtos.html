@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestão de Estoque - Rita Totes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='estoque.css') }}">
+</head>
+<body onload="carregarProdutos()">
+
+    <nav class="navbar">
+        <div class="nav-brand">Rita Totes</div>
+        <div class="nav-links">
+            <a href="{{ url_for('estoque_page') }}" class="active">Estoque</a>
+            <a href="{{ url_for('caixa_page') }}">Caixa</a>
+            <a href="{{ url_for('logout') }}" class="btn-logout">Sair</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2>Gestão de Produtos</h2>
+        
+        <div class="form-box">
+            <input type="text" id="nome" placeholder="Nome do Produto">
+            <input type="number" step="0.01" id="preco" placeholder="Preço (R$)">
+            <input type="number" id="quantidade" placeholder="Qtd Inicial">
+            <button class="btn-salvar" onclick="cadastrar()">Cadastrar Produto</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nome</th>
+                    <th>Preço</th>
+                    <th>Estoque</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="corpoTabela"></tbody>
+        </table>
+    </div>
+
+    <script>
+        function carregarProdutos() {
+            fetch('/produtos')
+                .then(res => res.json())
+                .then(data => {
+                    const tabela = document.getElementById('corpoTabela');
+                    tabela.innerHTML = '';
+                    data.forEach(p => {
+                        tabela.innerHTML += `
+                            <tr>
+                                <td>#${p.codigo}</td>
+                                <td>${p.nome}</td>
+                                <td>R$ ${p.preco.toFixed(2)}</td>
+                                <td>
+                                    <div class="controle-qtd">
+                                        <button class="btn-ajuste" onclick="ajustarEstoque(${p.codigo}, -1)">-</button>
+                                        <span class="qtd-valor">${p.quantidade}</span>
+                                        <button class="btn-ajuste" onclick="ajustarEstoque(${p.codigo}, 1)">+</button>
+                                    </div>
+                                </td>
+                                <td>
+                                    <button class="btn-remover" onclick="inativar(${p.codigo})">Remover</button>
+                                </td>
+                            </tr>`;
+                    });
+                });
+        }
+
+        function ajustarEstoque(id, delta) {
+            fetch('/ajustar_estoque', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ id: id, delta: delta })
+            })
+            .then(() => carregarProdutos());
+        }
+
+        function cadastrar() {
+            const nome = document.getElementById('nome').value;
+            const preco = document.getElementById('preco').value;
+            const qtd = document.getElementById('quantidade').value;
+
+            if(!nome || !preco || !qtd) return alert("Preencha todos os campos!");
+
+            fetch('/cadastrar_produto', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ nome: nome, preco: preco, quantidade: qtd })
+            })
+            .then(res => res.json())
+            .then(data => {
+                alert(data.mensagem);
+                carregarProdutos();
+                document.getElementById('nome').value = '';
+                document.getElementById('preco').value = '';
+                document.getElementById('quantidade').value = '';
+            });
+        }
+
+        function inativar(id) {
+            if(confirm("Deseja realmente remover este produto?")) {
+                fetch('/inativar_produto', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ id: id })
+                })
+                .then(() => carregarProdutos());
+            }
+        }
+    </script>
+</body>
+</html>
