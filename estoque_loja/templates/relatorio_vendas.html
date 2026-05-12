@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Vendas - Rita Totes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='estoque.css') }}">
+</head>
+<body onload="carregarVendas()">
+    <nav class="navbar">
+        <div class="nav-brand">Rita Totes</div>
+        <div class="nav-links">
+            <a href="{{ url_for('estoque_page') }}">Estoque</a>
+            <a href="{{ url_for('caixa_page') }}">Caixa</a>
+            <a href="{{ url_for('vendas_page') }}" class="active">Vendas</a>
+            <a href="{{ url_for('logout') }}" class="btn-logout">Sair</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2>Histórico de Vendas</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Data</th>
+                    <th>Vendedor</th>
+                    <th>Produtos</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody id="corpoVendas"></tbody>
+        </table>
+    </div>
+
+    <script>
+        function carregarVendas() {
+            fetch('/historico_vendas')
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.getElementById('corpoVendas');
+                    tbody.innerHTML = data.map(v => `
+                        <tr>
+                            <td>#${v.id}</td>
+                            <td>${v.data}</td>
+                            <td>${v.vendedor}</td>
+                            <td style="font-size: 13px; color: #555;">${v.itens}</td>
+                            <td style="font-weight: bold; color: #27ae60;">R$ ${v.total.toFixed(2)}</td>
+                        </tr>
+                    `).join('');
+                });
+        }
+    </script>
+</body>
+</html>
