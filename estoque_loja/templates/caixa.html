@@ -224,12 +224,12 @@
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    alert("✅ " + data.mensagem);
+                    alert("Sucesso: " + data.mensagem);
                     carrinho = [];
                     atualizar();
                     carregarProdutos(); // Atualiza a lista com o novo estoque
                 } else {
-                    alert("❌ Erro: " + data.mensagem);
+                    alert(" Erro: " + data.mensagem);
                 }
             })
             .catch(err => alert("Erro ao processar venda: " + err));
