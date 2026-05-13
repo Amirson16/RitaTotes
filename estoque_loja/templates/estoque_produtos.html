@@ -12,7 +12,7 @@
         <div class="nav-links">
             <a href="{{ url_for('estoque_page') }}" class="active">Estoque</a>
             <a href="{{ url_for('caixa_page') }}">Caixa</a>
-            <a href="{{ url_for('logout') }}" class="btn-logout">Sair</a>
+            <a href="{{ url_for('vendas_page') }}">Vendas</a> <a href="{{ url_for('logout') }}" class="btn-logout">Sair</a>
         </div>
     </nav>
 
@@ -48,20 +48,21 @@
                     const tabela = document.getElementById('corpoTabela');
                     tabela.innerHTML = '';
                     data.forEach(p => {
+                        // MUDANÇA AQUI: de p.codigo para p.id
                         tabela.innerHTML += `
                             <tr>
-                                <td>#${p.codigo}</td>
+                                <td>#${p.id}</td> 
                                 <td>${p.nome}</td>
                                 <td>R$ ${p.preco.toFixed(2)}</td>
                                 <td>
                                     <div class="controle-qtd">
-                                        <button class="btn-ajuste" onclick="ajustarEstoque(${p.codigo}, -1)">-</button>
+                                        <button class="btn-ajuste" onclick="ajustarEstoque(${p.id}, -1)">-</button>
                                         <span class="qtd-valor">${p.quantidade}</span>
-                                        <button class="btn-ajuste" onclick="ajustarEstoque(${p.codigo}, 1)">+</button>
+                                        <button class="btn-ajuste" onclick="ajustarEstoque(${p.id}, 1)">+</button>
                                     </div>
                                 </td>
                                 <td>
-                                    <button class="btn-remover" onclick="inativar(${p.codigo})">Remover</button>
+                                    <button class="btn-remover" onclick="inativar(${p.id})">Remover</button>
                                 </td>
                             </tr>`;
                     });
@@ -69,12 +70,14 @@
         }
 
         function ajustarEstoque(id, delta) {
-            fetch('/ajustar_estoque', {
+            fetch('/atualizar_estoque', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ id: id, delta: delta })
-            })
-            .then(() => carregarProdutos());
+                body: JSON.stringify({ id: id, quantidade: delta })
+            }).then(res => {
+                if (res.ok) carregarProdutos();
+                else alert("Erro ao ajustar estoque.");
+            });
         }
 
         function cadastrar() {
@@ -87,7 +90,7 @@
             fetch('/cadastrar_produto', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ nome: nome, preco: preco, quantidade: qtd })
+                body: JSON.stringify({ nome: nome, preco: parseFloat(preco), quantidade: parseInt(qtd) })
             })
             .then(res => res.json())
             .then(data => {
@@ -106,7 +109,9 @@
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({ id: id })
                 })
-                .then(() => carregarProdutos());
+                .then(res => {
+                    if (res.ok) carregarProdutos();
+                });
             }
         }
     </script>

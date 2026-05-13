@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Produtos - Rita Totes Celulares</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="#" class="nav-brand">Rita Totes Celulares</a>
+    
+    <div class="nav-links">
+        <a href="caixa.html" class="nav-item">💰 Caixa</a>
+        <a href="index.html" class="nav-item active">📦 Produtos</a>
+        <a href="#" class="nav-item">👥 Clientes</a>
+        <a href="#" class="nav-item">📉 Estoque</a>
+        <a href="javascript:void(0)" onclick="logout()" class="nav-item nav-logout">🚪 Sair</a>
+    </div>
+</nav>
+
+<main class="main-wrapper">
+    
+    <header class="page-header">
+        <h1 class="page-title">Cadastro de Novo Produto</h1>
+        <span class="badge badge-admin">Perfil: ADMIN</span>
+    </header>
+    
+    <section class="card-panel">
+        <form id="productForm">
+            
+            <div class="form-grid">
+                
+                <div class="form-group full-width">
+                    <label for="nome">Nome do Produto *</label>
+                    <input type="text" id="nome" maxlength="150" placeholder="Ex: iPhone 13 Pro Max Cinza" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="sku">SKU/Código Único *</label>
+                    <input type="text" id="sku" placeholder="Ex: CEL-APP-13PM" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="categoria">Categoria *</label>
+                    <select id="categoria" required>
+                        <option value="" disabled selected>Selecione uma categoria...</option>
+                        <option value="celular">Celular</option>
+                        <option value="capa">Capa</option>
+                        <option value="pelicula">Película</option>
+                        <option value="carregador">Carregador</option>
+                        <option value="audio">Áudio</option>
+                        <option value="chip">Chip</option>
+                        <option value="outros">Outros</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="custo">Preço de Custo (R$) *</label>
+                    <input type="number" id="custo" step="0.01" min="0" placeholder="0.00" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="venda">Preço de Venda (R$) *</label>
+                    <input type="number" id="venda" step="0.01" min="0" placeholder="0.00" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="estoque">Estoque Inicial *</label>
+                    <input type="number" id="estoque" min="0" value="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="fornecedor">Fornecedor (Opcional)</label>
+                    <input type="text" id="fornecedor" placeholder="Ex: Distribuidora XYZ">
+                </div>
+
+            </div> <div class="action-bar">
+                <button type="button" class="btn btn-secondary" onclick="resetForm()">Limpar Tudo</button>
+                <button type="submit" class="btn btn-primary">Salvar Produto</button>
+            </div>
+
+        </form>
+    </section>
+</main>
+
+<script>
+    // Função que valida a sessão
+function verificarSessao() {
+    const sessaoRaw = localStorage.getItem('rita_sessao');
+    
+    if (!sessaoRaw) {
+        // Se não houver dado nenhum, volta para o login
+        window.location.href = 'login.html';
+        return;
+    }
+
+    const sessao = JSON.parse(sessaoRaw);
+
+    // Verifica se é admin
+    if (!sessao.is_admin) {
+        alert("Acesso restrito!");
+        window.location.href = 'login.html';
+    }
+
+    // Exemplo: Mostrar o nome da Dona Rita na tela se houver um elemento com id "nomeUsuario"
+    const displayNome = document.getElementById('nomeUsuario');
+    if (displayNome) displayNome.innerText = sessao.userName;
+}
+
+// Executa a verificação assim que a página carrega
+verificarSessao();
+
+    // Validação dos Critérios de Aceite
+    document.getElementById('productForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const custo = parseFloat(document.getElementById('custo').value);
+        const venda = parseFloat(document.getElementById('venda').value);
+
+        if (venda <= custo) {
+            alert('Erro de Validação:\nO Preço de Venda (R$ ' + venda.toFixed(2) + ') não pode ser menor ou igual ao Preço de Custo (R$ ' + custo.toFixed(2) + ').');
+            return;
+        }
+
+        alert('Sucesso!\nO produto "' + document.getElementById('nome').value + '" foi cadastrado.');
+        resetForm();
+    });
+
+    function resetForm() {
+        document.getElementById('productForm').reset();
+    }
+
+    function logout() {
+        localStorage.removeItem('is_admin');
+        window.location.href = 'login.html';
+    }
+</script>
+
+</body>
+</html>
